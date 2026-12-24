@@ -382,6 +382,14 @@ async function playBuf(buf, from=0, gain=1){
     s.connect(g).connect(c.destination); s.onended = r; s.start(0, from); setTimeout(r, (buf.duration-from)*1000 + 500);
   });
 }
+// Phones change their sound path when the mic closes, which clipped the start of the example (Brian's Android, Dec 24).
+// So: shut our own output, give the phone time to finish, open it again and play a moment of silence before anything worth hearing.
+async function settle(){
+  const c = ctx(); await Promise.race([c.suspend().catch(()=>{}), wait(300)]); await wait(500);
+  await playBuf(c.createBuffer(1, Math.round(c.sampleRate*.35), c.sampleRate));
+}
+// All voice processing off = Android stays in normal media sound. With any of it on, Chrome switches the phone to "call" mode and back.
+const MIC = {echoCancellation:false, noiseSuppression:false, autoGainControl:false};
 function sayAsync(text){
   return Promise.race([wait(5000), new Promise(r=>{
     if(!('speechSynthesis' in window)) return r();
@@ -414,7 +422,7 @@ function listenFor(buf){
   const top = Math.max(0,...v), floor = [...v].sort((a,b)=>a-b)[Math.floor(v.length*.2)] || 0;
   const first = v.findIndex(a=>a>top*.25);
   let peak = 0; for(const a of x) peak = Math.max(peak, Math.abs(a));
-  return {heard: top>.012 && top>floor*2.2, from: Math.max(0, first*.03-.15), gain: Math.min(8, .85/(peak||1))};
+  return {heard: top>.006 && top>floor*2.2, from: Math.max(0, first*.03-.15), gain: Math.min(12, .85/(peak||1))};
 }
 document.querySelectorAll('.mic').forEach(mic=>{
   const card = mic.closest('.card'), k = slides.indexOf(card.parentElement), s = steps[k], $c = c => card.querySelector(c);
@@ -437,7 +445,7 @@ document.querySelectorAll('.mic').forEach(mic=>{
     lock(true); ctx().resume(); msg('');
     try{
       session('play-and-record');
-      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      stream = await navigator.mediaDevices.getUserMedia({audio:MIC});
       if(me!==run) return;
       mic.classList.add('rec'); msg('Say it!');
       const buf = await recordVoice(stream, s.ms);
@@ -445,7 +453,7 @@ document.querySelectorAll('.mic').forEach(mic=>{
       if(me!==run) return;
       const v = listenFor(buf);
       if(!v.heard){ msg('声が 聞こえませんでした。もう一度、大きな 声で。'); return; }
-      await wait(300); msg('🔊 Teacher'); await playModel(s.say); if(me!==run) return;
+      await settle(); if(me!==run) return; msg('🔊 Teacher'); await playModel(s.say); if(me!==run) return;
       await wait(350); msg('🔊 You'); await playBuf(buf, v.from, v.gain); if(me!==run) return;
       tries++; card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
       if(tries===3) cue(true);
