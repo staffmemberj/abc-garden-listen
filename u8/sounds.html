@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC Garden · Sound check</title>
+<link href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@700&family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>*{box-sizing:border-box}body{margin:0;background:#f5f5f5;color:#1e272e;font:500 15px/1.4 "M PLUS Rounded 1c",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px 14px 30px}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:22px 0 4px}p{margin:0 0 10px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}button{font:700 30px/1 "League Spartan",sans-serif;min-height:58px;border:2px solid #1e272e;border-radius:14px;background:#fff;color:inherit;cursor:pointer}
+button.on{background:#2b5f9c;border-color:#2b5f9c;color:#fff}.r{display:grid;grid-template-columns:44px 1fr 1fr;gap:8px;align-items:center;margin-bottom:8px}
+.r b{font:700 32px/1 "League Spartan",sans-serif;text-align:center}.r button{font:800 15px "M PLUS Rounded 1c",system-ui;min-height:50px}
+#sum{position:fixed;left:0;right:0;bottom:0;background:#fff;box-shadow:0 -1px 0 #ddd;padding:12px 14px;text-align:center;font-weight:800}small{display:block;font:500 13px "M PLUS Rounded 1c",system-ui;margin-top:3px}</style></head><body><main>
+<h1>Sound check</h1><p>Tap each letter. The small text is what the Teacher’s Guide says.</p><div class="g" id="all"></div>
+<h2>Your new a and r</h2><p>The blue one is in use now.</p><div id="tk"></div></main>
+<script>
+const A=new Audio(), play=f=>{A.src='audio/'+f+'.mp3?v=6';A.play()};
+const G='a /æ/|b buh|c kuh|d duh|e eh|f fuh|g guh|h huh|i ih|j juh|k kuh|l luh|m muh|n nuh|o /ɒ/|p puh|q qwuh|r rrrr|s suh|t tuh|u uh|v vuh|w wuh|x ks|y yuh|z zuh'.split('|').map(x=>x.split(' '));
+for(const [c,g] of G){const b=document.createElement('button');b.innerHTML=c+'<small>'+g+'</small>';b.onclick=()=>{document.querySelectorAll('#all .on').forEach(x=>x.classList.remove('on'));b.classList.add('on');play(c)};all.append(b)}
+for(const [c,u] of [['a',3],['r',2]]){const r=document.createElement('div');r.className='r';r.style.gridTemplateColumns='44px 1fr 1fr 1fr';r.innerHTML=`<b>${c}</b>`+[1,2,3].map(i=>`<button class="${i===u?'on':''}">${i} 🔊</button>`).join('');[...r.querySelectorAll('button')].forEach((b,i)=>b.onclick=()=>play(`try/${c}${i+1}`));tk.append(r)}
+</script></body></html>

@@ -1,0 +1,509 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ABC Garden · Listen</title>
+<meta name="claude:search" content="Phone audio player for a children's English home sheet: swipe through picture cards, hear each sentence read aloud, video links, first-visit how-to.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&family=League+Spartan:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--red:#dc302b;--yel:#ffbe00;--blue:#2b5f9c;--grn:#1f9e45;--ink:#1e272e;--card:#fbfaf6;--line:#ece8df}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{font:500 16px/1.4 "M PLUS Rounded 1c",system-ui,"Hiragino Sans",sans-serif;color:var(--ink);background:#f5f5f5;letter-spacing:.02em;
+ height:100dvh;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr)}
+header,footer,#track,.wrap,.top,.days,.bar{min-width:0;max-width:100%}
+header{background:#fff;padding:8px 12px 6px;box-shadow:0 1px 0 #e6e6e6}
+.wrap{width:100%;max-width:560px;margin:0 auto}
+.top{display:flex;align-items:center;gap:8px}
+.logo{height:26px;width:auto;display:block;flex:0 0 auto}
+.wk{margin-left:auto;min-width:0;font-size:12px;font-weight:800;border:1.5px solid var(--ink);border-radius:999px;padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.help{flex:0 0 auto;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font:800 14px "M PLUS Rounded 1c",system-ui;color:var(--ink);cursor:pointer}
+.days{display:flex;gap:6px;margin-top:8px}
+.days button{flex:1 1 0;min-width:0;padding:5px 0;border-radius:999px;background:#fff;color:var(--ink);font:800 14px "M PLUS Rounded 1c",system-ui;cursor:pointer;border:2.5px solid var(--c)}
+.days button:disabled{border-color:#d9d4c8;color:#a39d90;background:#f5f5f5;cursor:default}.days button.on{background:var(--c);color:#fff}.days button.on.yel{color:var(--ink)}
+#track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0;touch-action:pan-x;overscroll-behavior:contain}
+#track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px;display:flex;min-height:0}
+.card{position:relative;width:100%;max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+ padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,12px);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.06);min-height:0}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--red) 0 25%,var(--yel) 25% 50%,var(--blue) 50% 75%,var(--grn) 75% 100%)}
+.tag{display:inline-block;background:var(--c,var(--red));color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:3px 12px;flex:0 0 auto}
+.tag.yel{color:var(--ink)}
+.step{font-size:14px;font-weight:800;display:flex;align-items:center;gap:6px;justify-content:center;flex:0 0 auto}
+.step .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px}
+.picbox{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+.picbox img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.12);display:block}
+.say{font-size:clamp(21px,3.4vh,28px);font-weight:800;line-height:1.25;flex:0 0 auto}
+.hl{background:linear-gradient(transparent 60%,rgba(255,190,0,.5) 60%);padding:0 4px}
+.big{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-width:200px;padding:clamp(10px,1.6vh,14px) 24px;border:0;border-radius:999px;background:var(--blue);color:#fff;
+ font:800 19px "M PLUS Rounded 1c",system-ui;cursor:pointer;text-decoration:none;box-shadow:0 4px 0 #1d4475;flex:0 0 auto}
+.big:active{transform:translateY(2px);box-shadow:0 2px 0 #1d4475}
+.big.alt{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:none}
+.big.speaking{background:#1d4475}
+.hint{font-size:13px;color:#3d4550;flex:0 0 auto}
+.speed{font-size:12px;color:#3d4550;display:flex;gap:6px;align-items:center;justify-content:center;flex:0 0 auto}
+.speed button{border:1.5px solid #b9b3a5;background:#fff;border-radius:999px;padding:3px 11px;font:500 12px "M PLUS Rounded 1c",system-ui;cursor:pointer;color:var(--ink)}
+.speed button.on{border-color:var(--blue);color:var(--blue);font-weight:800}
+.links{display:flex;flex-direction:column;gap:10px;align-items:center}
+.swipehint{font-size:13px;font-weight:800;color:var(--blue);flex:0 0 auto}
+footer{background:#fff;box-shadow:0 -1px 0 #e6e6e6;padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;gap:10px}
+.arrow{flex:0 0 auto;width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:#fff;color:var(--ink);font:800 20px system-ui;cursor:pointer}
+.arrow.next{background:#111;color:#fff;border-color:#111}
+.arrow:disabled{opacity:.25}
+.dots{flex:1;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap}
+.dots i{width:8px;height:8px;border-radius:50%;background:#d9d4c8}.dots i.on{background:var(--c);width:20px;border-radius:5px}
+#howto,#pick{position:fixed;inset:0;background:rgba(30,39,46,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+#howto.show,#pick.show{display:flex}
+.sheet{position:relative;background:var(--card);border-radius:18px;max-width:420px;width:100%;padding:24px 18px 18px;overflow:hidden;text-align:center}
+.sheet::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--red) 0 25%,var(--yel) 25% 50%,var(--blue) 50% 75%,var(--grn) 75% 100%)}
+.sheet h2{margin:0 0 10px;font-size:22px}
+.demo{position:relative;height:96px;margin:4px auto 12px;width:200px;overflow:hidden}
+.demo .c{position:absolute;top:8px;width:120px;height:80px;border-radius:12px;background:#fff;border:2px solid var(--line);box-shadow:0 3px 8px rgba(0,0,0,.1);display:grid;place-items:center;font-weight:800;font-size:22px}
+.demo .c1{left:40px;animation:cs 2.4s ease-in-out infinite}.demo .c2{left:200px;animation:cs 2.4s ease-in-out infinite}
+.demo .hand{position:absolute;top:44px;left:120px;font-size:34px;animation:hand 2.4s ease-in-out infinite}
+@keyframes cs{0%,20%{transform:translateX(0)}55%,100%{transform:translateX(-160px)}}
+@keyframes hand{0%,15%{transform:translateX(0);opacity:1}55%{transform:translateX(-80px);opacity:1}70%,100%{transform:translateX(-80px);opacity:0}}
+.rules{list-style:none;padding:0;margin:0 0 16px;text-align:left;font-size:15px;display:grid;gap:8px}
+.rules li{display:flex;gap:10px;align-items:flex-start}.rules b{flex:0 0 auto}
+.daypick{display:grid;gap:6px;margin:0 0 12px}
+.daypick button{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;text-align:left;border:2px solid var(--ink);border-radius:14px;background:#fff;padding:6px 16px 6px 12px;font:800 17px/1.3 "M PLUS Rounded 1c",system-ui;color:var(--ink);cursor:pointer}
+.daypick i{width:26px;height:26px;border:2.5px solid var(--ink);border-radius:7px;background:#fff;display:grid;place-items:center;font:800 18px/1 system-ui;color:#fff}
+.daypick .on{border-color:var(--blue);background:#e8eef7}.daypick .on i{background:var(--blue);border-color:var(--blue)}
+#daysok:disabled{opacity:.35;cursor:default}
+.plain{border:0;background:none;color:var(--blue);font:800 14px "M PLUS Rounded 1c",system-ui;text-decoration:underline;padding:4px;cursor:pointer;flex:0 0 auto}
+.note{font-size:13px;margin:0 0 12px}
+.credit{font-size:11px;margin-top:8px;opacity:.75}
+#who{font-size:18px;padding:0;line-height:1}
+.nudge{animation:nudge 1.4s ease-in-out 2}
+@keyframes nudge{0%,100%{transform:translateX(0)}40%,60%{transform:translateX(-46px)}}
+#ghost{position:fixed;font-size:40px;pointer-events:none;display:none;z-index:5}
+#ghost.go{display:block;animation:ghost 1.4s ease-in-out 2}
+@keyframes ghost{0%{transform:translateX(40px);opacity:0}20%{opacity:1}60%{transform:translateX(-60px);opacity:1}100%{transform:translateX(-60px);opacity:0}}
+@media (max-width:370px){.wk .long{display:none}}
+@media (max-width:340px){.logo{height:22px}.wk{font-size:11px;padding:3px 7px}}
+@media (max-height:620px){.tag{font-size:12px;padding:2px 10px}.step{font-size:13px}.days button{padding:3px 0}.arrow{width:42px;height:42px}
+ .card{padding:14px 12px 10px;gap:5px}.res img{height:36px}.res button{padding:3px 8px}.todo{padding:6px 12px}.todo div.s{padding:0}.card .locked{gap:3px}.card .locked div{padding:2px 14px}.card .lk{font-size:28px}.card .plain{padding:0}}
+.ans{display:flex;gap:16px;align-items:center;justify-content:center;flex:0 0 auto}
+.ans button{width:clamp(56px,10.5vh,76px);height:clamp(48px,8.6vh,64px);border-radius:16px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);font:800 30px/1 system-ui;cursor:pointer}
+.ans button.yes{background:var(--blue);border-color:var(--blue);color:#fff}
+.ans button.no{opacity:.35}
+.ltr{font:700 clamp(72px,15vh,140px)/.85 "League Spartan",sans-serif;color:var(--blue);flex:0 0 auto}
+.tiles{display:flex;gap:10px;justify-content:center;flex:0 0 auto}
+.tiles button{width:clamp(64px,22vw,92px);height:clamp(72px,15vh,104px);border-radius:18px;border:2.5px solid var(--ink);background:#fff;color:var(--ink);font:700 clamp(46px,9.5vh,68px)/1 "League Spartan",sans-serif;cursor:pointer;padding:0}
+.tiles button.nextup{border-color:var(--blue);border-width:4px;animation:pulse 1.2s ease-in-out infinite}
+.tiles button.done{background:var(--blue);border-color:var(--blue);color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(43,95,156,.25)}}
+@keyframes recp{50%{box-shadow:0 0 0 14px rgba(220,48,43,.2)}}
+.mic{position:relative;width:clamp(70px,13vh,96px);height:clamp(70px,13vh,96px);margin:4px 0 6px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:36px;line-height:1;cursor:pointer;flex:0 0 auto;box-shadow:0 4px 0 #9c1f1b}
+.model:disabled{opacity:.35}
+.mic:disabled{opacity:.35;cursor:default}
+.mic.rec{animation:recp .7s ease-in-out infinite;box-shadow:0 0 0 9px rgba(220,48,43,.25);opacity:1}
+.msg{min-height:2.7em;font-size:15px;font-weight:800;line-height:1.35;flex:0 0 auto;display:grid;place-items:center}
+.tries{display:flex;gap:8px;justify-content:center;flex:0 0 auto}
+.tries i{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue)}.tries i.on{background:var(--blue)}
+.lk{font-size:44px;line-height:1.1;flex:0 0 auto}
+.locked{width:100%;display:grid;gap:6px;flex:0 0 auto}
+.locked div{display:flex;justify-content:space-between;gap:8px;padding:7px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fff;font-weight:800;font-size:15px}
+.locked div.me{border-color:var(--blue);background:#e8eef7}
+.res{width:100%;display:grid;gap:6px;flex:0 0 auto}
+.res button{display:grid;grid-template-columns:64px minmax(0,1fr) auto auto;gap:8px;align-items:center;width:100%;padding:5px 8px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:800 14px/1.25 "M PLUS Rounded 1c",system-ui;text-align:left;cursor:pointer}
+.res img{width:64px;height:44px;object-fit:contain;display:block}
+.res .m{text-align:center;font-size:10px;font-weight:500;line-height:1.2}
+.res .m b{display:grid;place-items:center;width:30px;height:30px;border:2px solid var(--ink);border-radius:9px;font:800 17px/1 system-ui;margin:0 auto 1px}
+.res .m b.hit{background:var(--blue);border-color:var(--blue);color:#fff}
+.todo{width:100%;background:#e8eef7;border-radius:14px;padding:8px 12px;flex:0 0 auto;text-align:left;font-weight:800;font-size:15px}
+.todo .t{text-align:center;font-size:17px;margin-bottom:4px}
+.todo div.s{display:flex;gap:8px;align-items:center;padding:2px 0}
+.todo .n{flex:0 0 auto;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px}
+.mini{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:center;font-size:12.5px;flex:0 0 auto}
+.mini a{color:var(--blue);font-weight:800}
+.score{font-size:clamp(20px,3.2vh,26px);font-weight:800;line-height:1.2;flex:0 0 auto}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;flex:0 0 auto}
+.row .big{min-width:0;padding:9px 20px;font-size:17px}
+</style></head><body>
+<header><div class="wrap">
+ <div class="top"><img class="logo" src="../logo.png" alt="ABC Garden"><span class="wk" id="wk"></span><button class="help" id="who" aria-label="来る 日" hidden></button><button class="help" id="helpbtn" aria-label="使い方">?</button></div>
+ <div class="days" id="days"></div>
+</div></header>
+<main id="track"></main>
+<footer><div class="wrap bar">
+ <button class="arrow" id="back" aria-label="Back">◀</button>
+ <div class="dots" id="dots"></div>
+ <button class="arrow next" id="next" aria-label="Next">▶</button>
+</div></footer>
+<div id="ghost">👆</div>
+<div id="howto"><div class="sheet">
+ <h2>つかいかた</h2>
+ <div class="demo"><div class="c c1">1</div><div class="c c2">2</div><div class="hand">👆</div></div>
+ <ul class="rules">
+  <li><b>👈</b><span>左へ スワイプ ＝ つぎへ<br>右へ スワイプ ＝ もどる</span></li>
+  <li><b>🔊</b><span>絵が 出ると 英文を 読みあげます。もう一度 聞くときは「Listen」。</span></li>
+  <li><b>✓✗</b><span>文と 絵が 合っていれば ✓、ちがえば ✗ を タップ。<b>タップは 1回だけ</b>です。</span></li>
+  <li><b>📅</b><span id="dayrule">上の Day 1〜4 で その日に とべます。</span></li>
+ </ul>
+ <button class="big" id="start">はじめる</button>
+ <div class="credit">絵：Canva の AI で 作りました。</div>
+</div></div>
+<div id="pick"><div class="sheet">
+ <h2>ABC Garden に 来る 日は？</h2>
+ <p class="note">来る 日を <b>ぜんぶ</b> タップして ください。<br>Day 1〜4 は、来ない 日に ひらきます。</p>
+ <div class="daypick" id="daypick"></div>
+ <button class="big" id="daysok">OK</button>
+</div></div>
+<script>
+const DATA = {"1": {"unit": 8, "start": "2027-01-08", "closed": ["2027-01-11"], "title": "What can you do?", "story": "https://elt.oup.com/elt/students/showandtell/video/sat_level01_story_unit8.mp4", "song": "https://elt.oup.com/elt/students/showandtell/audio/songs/sat_level01_song_247.mp3", "storyTitle": "I Can Hop!", "songTitle": "Can you?", "days": [{"letter": "a", "key": "apple", "connect": "", "yt": "9bzlSqQii2k", "ytTitle": "Bubbles", "speak": {"img": "w1_ai_bubbles.jpg", "word": "blow bubbles", "line": "I can blow bubbles."}, "storyFirst": true, "cards": [{"img": "w1_ai_hop.jpg", "say": "I can hop.", "ok": true}, {"img": "w1_ai_bubbles.jpg", "say": "I can blow bubbles.", "ok": true}]}, {"letter": "b", "key": "bus", "connect": "", "yt": "47C5MBIVkMk", "ytTitle": "Balls", "speak": {"img": "w1_ai_hoop.jpg", "word": "roll a hoop", "line": "I can roll a hoop."}, "storyFirst": false, "cards": [{"img": "w1_ai_hoop.jpg", "say": "I can roll a hoop.", "ok": true}, {"img": "w1_ai_balloon.jpg", "say": "I can stack cups.", "ok": false}]}, {"letter": "c", "key": "cat", "connect": "cab", "yt": "SjNigBmumLM", "ytTitle": "Counting", "speak": {"img": "w1_ai_balloon.jpg", "word": "bounce a balloon", "line": "I can bounce a balloon."}, "storyFirst": false, "cards": [{"img": "w1_ai_balloons3.jpg", "say": "4 balloons.", "ok": false}, {"img": "w1_ai_kite1.jpg", "say": "1 kite.", "ok": true}]}, {"letter": "d", "key": "dog", "connect": "dad", "yt": "cP6Oz9Dw0v8", "ytTitle": "Stretch with Elmo", "speak": {"img": "w1_ai_cups.jpg", "word": "stack cups", "line": "I can stack cups."}, "storyFirst": false, "cards": [{"img": "w1_ai_cups.jpg", "say": "I can blow bubbles.", "ok": false}, {"img": "w1_ai_bubbles.jpg", "say": "I can blow bubbles.", "ok": true}]}]}, "2": {"unit": 8, "start": "2027-01-15", "closed": [], "title": "What can you do?", "story": "https://elt.oup.com/elt/students/showandtell/video/sat_level01_story_unit8.mp4", "song": "https://elt.oup.com/elt/students/showandtell/audio/songs/sat_level01_song_247.mp3", "storyTitle": "I Can Hop!", "songTitle": "Can you?", "days": [{"letter": "e", "key": "elephant", "connect": "bed", "yt": "UO3qp4o1ang", "ytTitle": "Butterflies", "speak": {"img": "w2_ai_bird.jpg", "word": "fly", "line": "A bird can fly."}, "storyFirst": false, "cards": [{"img": "w2_ai_bird.jpg", "say": "A bird can fly.", "ok": true}, {"img": "w2_ai_spider.jpg", "say": "A spider can swim.", "ok": false}]}, {"letter": "f", "key": "fish", "connect": "bad", "yt": "r7iO7Erw5f4", "ytTitle": "Animal Homes", "speak": {"img": "w2_ai_fish.jpg", "word": "swim", "line": "A fish can swim."}, "storyFirst": false, "cards": [{"img": "w2_ai_fish.jpg", "say": "A fish can fly.", "ok": false}, {"img": "w2_ai_dog.jpg", "say": "A dog can jump.", "ok": true}]}, {"letter": "g", "key": "goat", "connect": "bag", "yt": "rqzy5NA73G8", "ytTitle": "Bees", "speak": {"img": "w2_ai_hop.jpg", "word": "hop", "line": "I can hop!"}, "storyFirst": true, "cards": [{"img": "w2_ai_throw.jpg", "say": "I can throw a ball.", "ok": true}, {"img": "w2_ai_jump.jpg", "say": "I can jump.", "ok": true}]}, {"letter": "h", "key": "hat", "connect": "dad", "yt": "ZtyyJFwp4GA", "ytTitle": "Elmo Rides the Bus", "speak": {"img": "w2_ai_spider.jpg", "word": "crawl", "line": "A spider can crawl."}, "storyFirst": false, "cards": [{"img": "w2_ai_fox.jpg", "say": "fox", "ok": true}, {"img": "w2_ai_wheel.jpg", "say": "van", "ok": false}]}]}};
+const q = new URLSearchParams(location.search), h = location.hash.replace('#','');
+let wk = String(q.get('w') || (h.match(/w(\d+)/)||[])[1] || Math.max(...Object.keys(DATA)));
+if(!DATA[wk]) wk = String(Math.max(...Object.keys(DATA)));
+const W = DATA[wk];
+const COLS=['red','yel','blue','grn'], col=i=>COLS[(i-1)%4];
+// ?d=N (the QR in a Day box) opens that Day only: no other cards exist and the other Day buttons are locked.
+const ONLY = (n => n>=1 && n<=W.days.length ? n : 0)(parseInt(q.get('d'),10)||0);
+const load = (k,d) => { try{ return JSON.parse(localStorage.getItem(k)) || d; }catch(e){ return d; } };
+const save = (k,v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
+// WHO = the days this child comes to ABC Garden, ticked once by the family and kept on the phone, e.g. "Mon/Wed/Thu" (Brian, Dec 23).
+const WEEKDAYS = [['Mon','Monday','月曜日'],['Tue','Tuesday','火曜日'],['Wed','Wednesday','水曜日'],['Thu','Thursday','木曜日'],['Fri','Friday','金曜日']];
+let WHO = load('abcListenWho', '');
+if(!WHO.split('/').every(x=>WEEKDAYS.some(([n])=>n===x))) WHO = '';
+const whoJP = () => WHO.split('/').map(x=>WEEKDAYS.find(([n])=>n===x)[2][0]).join('・');
+// Date lock (Brian, Dec 23): the 4 Days open in order on the days this child is NOT at ABC Garden, Japan time, whatever the phone's
+// time zone. They stay open afterwards. The home week starts the day after Block A is taught and ends where the next one starts.
+// Fewer than 4 home days: the Days share them. ?w=N alone (staff) has no lock.
+function openDates(w){
+  const X = DATA[w], out = [], DAY = 864e5, end = DATA[+w+1] ? Date.parse(DATA[+w+1].start) : Date.parse(X.start) + 7*DAY;
+  for(let t = Date.parse(X.start); t < end; t += DAY){
+    const iso = new Date(t).toISOString().slice(0,10), wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(t).getUTCDay()];
+    if(!WHO.split('/').includes(wd) || X.closed.includes(iso)) out.push(iso);
+  }
+  return X.days.map((_,i)=>out[out.length>=X.days.length ? i : Math.floor(i*out.length/X.days.length)]);
+}
+for(const w in DATA) openDates(w).forEach((o,i)=>DATA[w].days[i].opens = o);
+const todayJP = () => new Date(Date.now() + 9*3600e3).toISOString().slice(0,10);
+const isOpen = d => todayJP() >= d.opens;
+const dParts = o => { const t = new Date(o+'T00:00:00Z'); return {m:t.getUTCMonth()+1, d:t.getUTCDate(), w:t.getUTCDay(),
+  en:t.toLocaleDateString('en-US',{weekday:'long', month:'long', day:'numeric', timeZone:'UTC'})}; };
+const jpDate = o => { const p = dParts(o); return `${p.m}月${p.d}日（${'日月火水木金土'[p.w]}）`; };
+const ASK = !!ONLY && !WHO, LOCKED = !!ONLY && !ASK && !isOpen(W.days[ONLY-1]);
+if(LOCKED) document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && isOpen(W.days[ONLY-1])) location.reload(); });
+// The next Day after Day n that is still locked, this week or next. Empty when nothing later is locked or made yet.
+function nextNote(n){
+  const nw = String(+wk+1), later = [...W.days.map((d,i)=>[d,i+1,'']).slice(n), ...(DATA[nw]?.days||[]).map((d,i)=>[d,i+1,`Week ${nw} `])];
+  const f = later.find(([d])=>!isOpen(d));
+  return f ? `<div class="hint"><b>つぎ：${f[2]}Day ${f[1]} は ${jpDate(f[0].opens)}から</b></div>` : '';
+}
+// Phonics cards: OFF for families. ?w=N&try=1 shows them for testing. Set PHONICS_LIVE = true to turn them on for the QR pages.
+const PHONICS_LIVE = false, PHONICS = PHONICS_LIVE || (q.get('try')==='1' && !ONLY);
+const steps = ASK ? [{type:'ask', day:ONLY}] : LOCKED ? [{type:'locked', day:ONLY, d:W.days[ONLY-1]}] : ONLY ? [] : [{type:'intro', day:0}];
+W.days.forEach((d,i)=>{
+  if(ASK || LOCKED || ONLY && i+1!==ONLY) return;
+  steps.push({type:'watch', day:i+1, d});
+  d.cards.forEach((c,j)=>steps.push({type:'card', day:i+1, d, c, j, of:d.cards.length}));
+  if(PHONICS){
+    if(d.speak) steps.push({type:'word', day:i+1, d, say:d.speak.word}, {type:'phrase', day:i+1, d, say:d.speak.line, ms:4000});
+    steps.push({type:'sound', day:i+1, d, say:d.letter});
+    if(d.connect) steps.push({type:'connect', day:i+1, d, say:d.connect});
+  }
+  steps.push({type:'end', day:i+1, d, last:i===W.days.length-1});
+});
+const $ = id => document.getElementById(id);
+let at = 0, rate = 0.75, voice = null;
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs = speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));
+  voice = vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google US|Aria|Jenny|Ava/i.test(v.name)) || vs.find(v=>/en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text, btn){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; if(voice) u.voice=voice; u.rate=rate;
+  if(btn){ btn.classList.add('speaking'); u.onend=u.onerror=()=>btn.classList.remove('speaking'); }
+  speechSynthesis.speak(u);
+}
+const tagFor = (s, txt) => `<span class="tag ${col(s.day)}" style="--c:var(--${col(s.day)})">${txt}</span>`;
+const bookLinks = () => `<a class="big alt" href="${W.story}" target="_blank" rel="noopener">▶ Book story: ${W.storyTitle}</a>
+      <a class="big alt" href="${W.song}" target="_blank" rel="noopener">♪ Book song: ${W.songTitle}</a>`;
+function slideHTML(s, k){
+  if(s.type==='ask') return `<div style="font-size:44px;line-height:1.1">📅</div>
+    <div class="say" style="font-size:20px">ABC Garden に 来る 日は？</div>
+    <button class="big" onclick="askWho()">えらぶ</button>`;
+  if(s.type==='locked'){
+    const days = Math.round((Date.parse(s.d.opens) - Date.parse(todayJP()))/864e5), open = W.days.map((d,i)=>isOpen(d)?i+1:0).filter(Boolean);
+    return `${tagFor(s,`Day ${s.day} · Locked`)}
+    <div class="lk">🔒</div>
+    <div class="say" style="font-size:20px;text-wrap:balance">Opens ${dParts(s.d.opens).en}</div>
+    <div class="step">${jpDate(s.d.opens)}から（あと ${days}日）</div>
+    <div class="locked">${W.days.map((d,i)=>`<div class="${i+1===s.day?'me':''}"><span>Day ${i+1}</span><span>${isOpen(d) ? '✓ できます' : jpDate(d.opens)+'〜'}</span></div>`).join('')}</div>
+    <div class="hint">${open.length ? `今日は Day ${open.join('、')} が できます。シートの その日の QR を よみとってください。` : 'その日に なったら、同じ QR を もう一度 よみとってください。'}</div>
+    <button class="plain" onclick="askWho()">来る 日：${whoJP()}（かえる）</button>`;
+  }
+  if(s.type==='intro') return `<span class="tag">Unit ${W.unit} · ${W.title}</span>
+    <div class="say"><span>Home Sheet · Week ${wk}</span></div>
+    <div class="hint">シートの Day と 同じ じゅんばんで すすみます。</div>
+    <div class="links">
+      ${bookLinks()}
+    </div>
+    <div class="hint">ストーリーと 歌は いつ 見ても OK。</div>
+    <div class="swipehint">👈 スワイプで Day 1 へ</div>`;
+  // Days whose questions come from the book story start with the story (Brian, Dec 23); the YouTube video moves to the last card.
+  if(s.type==='watch' && s.d.storyFirst) return `${tagFor(s,`Day ${s.day} · Watch`)}
+    <div class="say"><span>${W.storyTitle}</span></div>
+    <a class="big" href="${W.story}" target="_blank" rel="noopener">▶ Watch the book story</a>
+    <div class="hint">見おわったら もどって、左へ スワイプ。</div>`;
+  if(s.type==='watch') return `${tagFor(s,`Day ${s.day} · Watch`)}
+    <div class="say"><span>${s.d.ytTitle}</span></div>
+    <a class="big" href="https://www.youtube.com/watch?v=${s.d.yt}" target="_blank" rel="noopener">▶ Watch on YouTube</a>
+    <div class="hint">見おわったら もどって、左へ スワイプ。</div>`;
+  if(s.type==='card') return `${tagFor(s,`Day ${s.day} · ${s.j+1} / ${s.of}`)}
+    <div class="step"><span class="n">1</span> <span class="hl">Listen. Look. Tap ✓ or ✗.</span></div>
+    <div class="picbox"><img src="${s.c.img}" alt=""></div>
+    <div class="say"><span>${s.c.say}</span></div>
+    <div class="ans" data-k="${k}"><button data-a="1" aria-label="Yes">✓</button><button data-a="0" aria-label="No">✗</button></div>
+    <div class="row"><button class="big play" data-k="${k}">🔊 Listen</button>
+    <div class="speed"><button data-r="0.75">ゆっくり</button><button data-r="1">ふつう</button></div></div>`;
+  if(['word','phrase','sound','connect'].includes(s.type)) return `${tagFor(s,`Day ${s.day} · ${{word:'Words', phrase:'Say it', sound:'Sound', connect:'Connect'}[s.type]}`)}
+    <div class="step"><span class="hl">${s.type==='connect' ? 'Tap the letters. Say the word.' : 'Listen. Say it.'}</span></div>
+    ${s.d.speak && (s.type==='word' || s.type==='phrase') ? `<div class="picbox"><img src="${s.d.speak.img}" alt=""></div><div class="say"><span>${s.say}</span></div>`
+      : s.type==='sound' ? `<div class="ltr">${s.say.toUpperCase()} ${s.say}</div>`
+      : `<div class="tiles">${[...s.say].map((c,i)=>`<button data-i="${i}">${c}</button>`).join('')}</div>`}
+    <button class="big alt model" style="padding:7px 22px" ${s.type==='connect'?'disabled':''}>🔊 Listen</button>
+    <button class="mic" aria-label="Record" ${s.type==='connect'?'disabled':''}>🎤</button>
+    <div class="tries"><i></i><i></i><i></i></div>
+    <div class="msg"></div>
+    <div class="hint">声は ほぞんも 送信も しません。</div>`;
+  return `${tagFor(s,`Day ${s.day} · Results`)}
+    <div class="score" data-score="${s.day}"></div>
+    <div class="res" data-res="${s.day}"></div>
+    <div class="todo"><div class="t"><span class="hl">Now do your worksheet!</span></div>
+      <div class="s"><span class="n">2</span>Say it.</div>
+      <div class="s"><span class="n">3</span>Circle the picture.</div>
+      <div class="s"><span class="n">4</span>Trace. Then write.</div></div>
+    <div class="hint">おわったら「Done」に チェック！</div>
+    ${ONLY ? nextNote(s.day) : ''}
+    ${ONLY || s.d.storyFirst ? `<div class="mini">${s.d.storyFirst ? `<a href="https://www.youtube.com/watch?v=${s.d.yt}" target="_blank" rel="noopener">▶ ${s.d.ytTitle}</a>` : `<a href="${W.story}" target="_blank" rel="noopener">▶ Book story</a>`}<a href="${W.song}" target="_blank" rel="noopener">♪ Book song</a></div>` : ''}`;
+}
+$('wk').innerHTML = '<b style="color:var(--red)">◆</b> <span class="long">Fun English · </span>Week ' + wk;
+$('track').innerHTML = steps.map((s,k)=>`<section class="slide"><div class="card">${slideHTML(s,k)}</div></section>`).join('');
+const slides = [...document.querySelectorAll('.slide')];
+document.querySelectorAll('.play').forEach(b=>b.onclick=()=>speak(steps[+b.dataset.k].c.say, b));
+// Tap answers. The FIRST tap on each card goes to Brian's Google Sheet through a Google Form (one row per card, per set of days).
+// No names: the sheet's Animal column gets the days the child comes, e.g. Mon/Wed/Thu. Only the QR pages (?d=N) send; ?w=N alone (staff) never does.
+// If the phone is offline the row waits in abcListenQueue and goes out next time the page opens.
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSd1OMUzplSJtZjAcofRBvN7lGT45j4iCyy6UDuq7FjsxmsuNQ/formResponse';
+const F = {animal:'entry.673980931', day:'entry.880688087', q:'entry.1557378547', pick:'entry.2096987815', ok:'entry.1793261899'};
+let ANS = load('abcListenAns3', {}), QUEUE = load('abcListenQueue', []), sending = false;
+async function flush(){
+  if(sending) return; sending = true;
+  while(QUEUE.length){
+    try{ await fetch(FORM, {method:'POST', mode:'no-cors', keepalive:true, body:new URLSearchParams(QUEUE[0])}); }
+    catch(e){ break; }
+    QUEUE.shift(); save('abcListenQueue', QUEUE);
+  }
+  sending = false;
+}
+const ansKey = s => `u${W.unit}w${wk}d${s.day}c${s.j+1}`;
+function record(s, pick, ok){
+  PICKS[ansKey(s)] = pick; paintResults();
+  if(!ONLY) return;
+  const key = `${WHO}|${ansKey(s)}`;
+  if(key in ANS) return;
+  ANS[key] = {pick, ok}; save('abcListenAns3', ANS);
+  QUEUE.push({[F.animal]:WHO, [F.day]:`Unit ${W.unit} Week ${wk} Day ${s.day}`, [F.q]:`${s.j+1}. ${s.c.say}`, [F.pick]:pick?'✓':'✗', [F.ok]:ok?'Yes':'No'});
+  save('abcListenQueue', QUEUE); flush();
+}
+// Results card: this visit's taps, or the saved first taps if the page was reopened. Tapping a row goes back to that card.
+const PICKS = {};
+function pickOf(s){ const k=ansKey(s); return k in PICKS ? PICKS[k] : (ONLY ? ANS[`${WHO}|${k}`]?.pick : undefined); }
+function paintResults(){
+  document.querySelectorAll('[data-res]').forEach(box=>{
+    const rows = steps.map((s,k)=>[s,k]).filter(([s])=>s.type==='card' && s.day===+box.dataset.res), sym = a => a===undefined ? '?' : a ? '✓' : '✗';
+    box.innerHTML = rows.map(([s,k])=>{ const a=pickOf(s); return `<button data-k="${k}"><img src="${s.c.img}" alt=""><span>${s.c.say}</span><span class="m"><b>${sym(a)}</b>You</span><span class="m"><b class="${a===undefined?'':'hit'}">${a===undefined?'?':sym(s.c.ok)}</b>Answer</span></button>`; }).join('');
+    box.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.k));
+    document.querySelector(`[data-score="${box.dataset.res}"]`).textContent = `${rows.filter(([s])=>pickOf(s)===s.c.ok).length} / ${rows.length}`;
+  });
+}
+window.addEventListener('online', flush); flush();
+// The days picker. OK saves the days on this phone and reloads, so every date follows the new days.
+let ticked = [];
+function paintWho(){
+  $('who').hidden = !ONLY; $('who').textContent = '📅'; $('daysok').disabled = !ticked.length;
+  $('daypick').innerHTML = WEEKDAYS.map(([n,en,jp])=>`<button data-w="${n}" role="checkbox" aria-checked="${ticked.includes(n)}" class="${ticked.includes(n)?'on':''}"><i>✓</i><span>${en}</span><span>${jp}</span></button>`).join('');
+  $('daypick').querySelectorAll('button').forEach(b=>b.onclick=()=>{ const n=b.dataset.w; ticked = ticked.includes(n) ? ticked.filter(x=>x!==n) : [...ticked, n]; paintWho(); });
+}
+$('daysok').onclick = ()=>{ save('abcListenWho', WEEKDAYS.map(d=>d[0]).filter(n=>ticked.includes(n)).join('/')); location.reload(); };
+// One try per child (set of days) on each question (Brian, Dec 23): on the QR pages a tapped card stays locked, also after reopening.
+// Listen still works. ?w=N alone (staff) unlocks on reload. The lock lives on the phone, so another phone gets its own try.
+function paintLocks(){
+  document.querySelectorAll('.ans').forEach(box=>{
+    const a = pickOf(steps[+box.dataset.k]);
+    box.querySelectorAll('button').forEach(x=>{ x.disabled = a!==undefined; x.className = a===undefined ? '' : (x.dataset.a==='1')===a ? 'yes' : 'no'; });
+  });
+}
+function askWho(){ ticked = WHO ? WHO.split('/') : []; paintWho(); $('pick').classList.add('show'); }
+$('pick').onclick = e => { if(e.target===$('pick') && WHO) $('pick').classList.remove('show'); };
+$('who').onclick = askWho; paintWho(); paintResults(); paintLocks();
+document.querySelectorAll('.ans').forEach(box=>{
+  const s = steps[+box.dataset.k];
+  box.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    const ok = (b.dataset.a==='1') === s.c.ok;
+    record(s, b.dataset.a==='1', ok);
+    paintLocks();
+    cue(ok);
+    // Any tap moves on by itself (Brian, Dec 23). Right or wrong is a sound only; the answers show on the results card.
+    const k = +box.dataset.k; setTimeout(()=>{ if(at===k) go(k+1); }, 1100);
+  });
+});
+// Right = two quick rising bells. Wrong = two soft falling low notes.
+let AC = null;
+function cue(ok){
+  if('speechSynthesis' in window) speechSynthesis.cancel();
+  try{
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume();
+    (ok ? [[784,0,.18],[1175,.14,.5]] : [[247,0,.24],[175,.24,.45]]).forEach(([hz,t,len])=>{
+      const o=AC.createOscillator(), g=AC.createGain(), t0=AC.currentTime+.02+t;
+      o.type = ok ? 'sine' : 'triangle'; o.frequency.value = hz;
+      g.gain.setValueAtTime(0.0001,t0); g.gain.exponentialRampToValueAtTime(ok?.35:.5,t0+.02); g.gain.exponentialRampToValueAtTime(0.0001,t0+len);
+      o.connect(g).connect(AC.destination); o.start(t0); o.stop(t0+len+.05);
+    });
+  }catch(e){}
+}
+// ---- Record and compare: hear the model, record 2.5 s, hear the model then yourself. No score. ----
+// The recording is only a variable on this page: it is never stored or sent, and the next try or closing the page drops it.
+const AUDIO = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"], clips = {}, REC_MS = 2500;
+const wait = ms => new Promise(r=>setTimeout(r,ms));
+function ctx(){ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); return AC; }
+const session = t => { try{ if(navigator.audioSession) navigator.audioSession.type = t; }catch(e){} };   // iPhone: loudspeaker, also on silent
+let src = null, run = 0, busy = false, stopRec = null;
+async function playBuf(buf, from=0, gain=1){
+  const c = ctx(); await Promise.race([c.resume(), wait(400)]);
+  await new Promise(r=>{
+    const s = src = c.createBufferSource(), g = c.createGain(); s.buffer = buf; g.gain.value = gain;
+    s.connect(g).connect(c.destination); s.onended = r; s.start(0, from); setTimeout(r, (buf.duration-from)*1000 + 500);
+  });
+}
+function sayAsync(text){
+  return Promise.race([wait(5000), new Promise(r=>{
+    if(!('speechSynthesis' in window)) return r();
+    speechSynthesis.cancel(); const u = window._u = new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; if(voice) u.voice=voice; u.rate=rate; u.onend=u.onerror=()=>r(); speechSynthesis.speak(u);
+  })]);
+}
+async function playModel(name){
+  if(AUDIO.includes(name)){
+    try{
+      clips[name] = clips[name] || await fetch(`audio/${name}.mp3?v=6`).then(r=>r.arrayBuffer()).then(b=>ctx().decodeAudioData(b));
+      return await playBuf(clips[name]);
+    }catch(e){}
+  }
+  await sayAsync(name.length>1 ? name : W.days.find(d=>d.letter===name)?.key || Object.values(DATA).flatMap(x=>x.days).find(d=>d.letter===name).key);
+}
+function hush(){ run++; try{ src && src.stop(); }catch(e){} src = null; if('speechSynthesis' in window) speechSynthesis.cancel(); if(stopRec) stopRec(); }
+async function recordVoice(stream, ms=REC_MS){
+  const mr = new MediaRecorder(stream), parts = [];
+  mr.ondataavailable = e => { if(e.data.size) parts.push(e.data); };
+  const ended = new Promise(r=>mr.onstop=r); mr.start();
+  await Promise.race([wait(ms), new Promise(r=>stopRec=r)]); stopRec = null;
+  if(mr.state!=='inactive') mr.stop(); await ended;
+  return new Blob(parts, {type: mr.mimeType}).arrayBuffer().then(b=>ctx().decodeAudioData(b));
+}
+// Loudness check only (was there a voice?), never right or wrong. Finds where the voice starts and how much to turn it up.
+function listenFor(buf){
+  const x = buf.getChannelData(0), n = Math.round(buf.sampleRate*.03), v = [];
+  for(let i=0;i+n<=x.length;i+=n){ let t=0; for(let j=i;j<i+n;j++) t+=x[j]*x[j]; v.push(Math.sqrt(t/n)); }
+  const top = Math.max(0,...v), floor = [...v].sort((a,b)=>a-b)[Math.floor(v.length*.2)] || 0;
+  const first = v.findIndex(a=>a>top*.25);
+  let peak = 0; for(const a of x) peak = Math.max(peak, Math.abs(a));
+  return {heard: top>.012 && top>floor*2.2, from: Math.max(0, first*.03-.15), gain: Math.min(8, .85/(peak||1))};
+}
+document.querySelectorAll('.mic').forEach(mic=>{
+  const card = mic.closest('.card'), k = slides.indexOf(card.parentElement), s = steps[k], $c = c => card.querySelector(c);
+  let tries = 0, next = 0, opened = s.type!=='connect';
+  const msg = t => $c('.msg').textContent = t, lock = v => { busy = v; mic.disabled = v; $c('.model').disabled = v; };
+  $c('.model').onclick = () => { if(!busy){ hush(); playModel(s.say); } };
+  const tiles = [...card.querySelectorAll('.tiles button')];
+  const paintTiles = () => tiles.forEach((b,i)=>b.className = i<next ? 'done' : i===next ? 'nextup' : '');
+  paintTiles();
+  tiles.forEach((b,i)=>b.onclick = async()=>{
+    if(busy) return; hush(); const me = run;
+    if(i===next){ next++; paintTiles(); }
+    const all = next===tiles.length && !opened;
+    await playModel(s.say[i]);
+    if(all && me===run){ opened = true; $c('.model').disabled = false; mic.disabled = false; await wait(250); if(me===run) playModel(s.say); }
+  });
+  mic.onclick = async()=>{
+    if(busy) return; hush(); const me = run; let stream;
+    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ msg('この アプリでは 録音できません。Safari か Chrome で ひらいてください。'); return; }
+    lock(true); ctx().resume(); msg('');
+    try{
+      session('play-and-record');
+      stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      if(me!==run) return;
+      mic.classList.add('rec'); msg('Say it!');
+      const buf = await recordVoice(stream, s.ms);
+      mic.classList.remove('rec'); stream.getTracks().forEach(t=>t.stop()); session('playback');
+      if(me!==run) return;
+      const v = listenFor(buf);
+      if(!v.heard){ msg('声が 聞こえませんでした。もう一度、大きな 声で。'); return; }
+      await wait(300); msg('🔊 Teacher'); await playModel(s.say); if(me!==run) return;
+      await wait(350); msg('🔊 You'); await playBuf(buf, v.from, v.gain); if(me!==run) return;
+      tries++; card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
+      if(tries===3) cue(true);
+      msg(tries>=3 ? 'You did it! 👏' : 'Try again!');
+    }catch(e){
+      msg(e.name==='NotAllowedError' ? 'マイクが オフです。ブラウザの 設定で マイクを ゆるしてください。' : '録音できませんでした。もう一度 タップしてください。');
+    }finally{
+      if(stream) stream.getTracks().forEach(t=>t.stop()); session('playback');
+      mic.classList.remove('rec'); if(me!==run) msg(''); lock(false);
+    }
+  };
+});
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) hush(); });
+function paintSpeed(){ document.querySelectorAll('.speed button').forEach(b=>b.classList.toggle('on', +b.dataset.r===rate)); }
+document.querySelectorAll('.speed button').forEach(b=>b.onclick=()=>{ rate=+b.dataset.r; paintSpeed(); });
+paintSpeed();
+function go(k, smooth=true){ k=Math.max(0,Math.min(steps.length-1,k)); $('track').scrollTo({left:k*$('track').clientWidth, behavior:smooth?'smooth':'auto'}); }
+function paint(){
+  const s = steps[at];
+  $('days').innerHTML = W.days.map((d,i)=>`<button class="${col(i+1)} ${s.day===i+1?'on':''}" style="--c:var(--${col(i+1)})" data-day="${i+1}" ${ONLY && i+1!==ONLY ? 'disabled' : ''}>Day ${i+1}</button>`).join('');
+  $('days').querySelectorAll('button').forEach(b=>b.onclick=()=>go(steps.findIndex(x=>x.day==b.dataset.day)));
+  const inDay = steps.map((x,k)=>[x,k]).filter(([x])=>x.day===s.day);
+  $('dots').style.setProperty('--c', s.day?`var(--${col(s.day)})`:'var(--ink)');
+  $('dots').innerHTML = inDay.map(([x,k])=>`<i class="${k===at?'on':''}"></i>`).join('');
+  $('back').disabled = at===0; $('next').disabled = at===steps.length-1;
+}
+let settleT;
+$('track').addEventListener('scroll', ()=>{
+  clearTimeout(settleT);
+  settleT = setTimeout(()=>{
+    const k = Math.round($('track').scrollLeft / $('track').clientWidth);
+    if(k!==at){ hush(); at=k; paint(); const s=steps[at];
+      if(s.type==='card') speak(s.c.say, slides[at].querySelector('.play'));
+      else if(['word','phrase','sound'].includes(s.type)) playModel(s.say);
+      else if(s.type==='end') speak('Now, do your worksheet!');
+      else if('speechSynthesis' in window) speechSynthesis.cancel(); }
+  }, 120);
+}, {passive:true});
+window.addEventListener('resize', ()=>go(at,false));
+$('next').onclick = ()=>go(at+1);
+$('back').onclick = ()=>go(at-1);
+W.days.forEach(d=>d.cards.forEach(c=>{const i=new Image(); i.src=c.img;}));
+if(ONLY) $('dayrule').textContent = `この QR は Day ${ONLY} だけです。ほかの Day は、シートの その日の QR から。`;
+function showHow(){ $('howto').classList.add('show'); }
+$('helpbtn').onclick = showHow;
+$('start').onclick = ()=>{
+  $('howto').classList.remove('show');
+  try{ localStorage.setItem('abcListenHowto','1'); }catch(e){}
+  if('speechSynthesis' in window){ speechSynthesis.speak(new SpeechSynthesisUtterance('')); }
+  const card = slides[at].querySelector('.card'), g=$('ghost'), r=card.getBoundingClientRect();
+  g.style.left = (r.left + r.width/2 - 20) + 'px'; g.style.top = (r.top + r.height*0.6) + 'px';
+  card.classList.remove('nudge'); g.classList.remove('go'); void card.offsetWidth;
+  card.classList.add('nudge'); g.classList.add('go');
+  setTimeout(()=>{ card.classList.remove('nudge'); g.classList.remove('go'); }, 3000);
+};
+paint();
+let seen=false; try{ seen = localStorage.getItem('abcListenHowto')==='1'; }catch(e){}
+const startAt = +(q.get('s')||0);
+if(startAt){ requestAnimationFrame(()=>{ go(startAt,false); at=startAt; paint(); }); }
+if(ASK) askWho(); else if(!LOCKED && !seen && !startAt) showHow();
+</script></body></html>
