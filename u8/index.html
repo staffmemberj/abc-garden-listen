@@ -191,15 +191,15 @@ function nextNote(n){
   const f = later.find(([d])=>!isOpen(d));
   return f ? `<div class="hint"><b>つぎ：${f[2]}Day ${f[1]} は ${jpDate(f[0].opens)}から</b></div>` : '';
 }
-// Phonics cards: OFF for families. ?w=N&try=1 shows them for testing. Set PHONICS_LIVE = true to turn them on for the QR pages.
-const PHONICS_LIVE = false, PHONICS = PHONICS_LIVE || (q.get('try')==='1' && !ONLY);
+// Phonics cards (sound, connect): ON for families since Dec 25, 2026 (Brian). Word + sentence cards: test version only (?w=N&try=1).
+const PHONICS = true, SAYCARDS = q.get('try')==='1' && !ONLY;
 const steps = ASK ? [{type:'ask', day:ONLY}] : LOCKED ? [{type:'locked', day:ONLY, d:W.days[ONLY-1]}] : ONLY ? [] : [{type:'intro', day:0}];
 W.days.forEach((d,i)=>{
   if(ASK || LOCKED || ONLY && i+1!==ONLY) return;
   steps.push({type:'watch', day:i+1, d});
   d.cards.forEach((c,j)=>steps.push({type:'card', day:i+1, d, c, j, of:d.cards.length}));
   if(PHONICS){
-    if(d.speak) steps.push({type:'word', day:i+1, d, say:d.speak.word}, {type:'phrase', day:i+1, d, say:d.speak.line, ms:4000});
+    if(SAYCARDS && d.speak) steps.push({type:'word', day:i+1, d, say:d.speak.word}, {type:'phrase', day:i+1, d, say:d.speak.line, ms:4000});
     steps.push({type:'sound', day:i+1, d, say:d.letter});
     if(d.connect) steps.push({type:'connect', day:i+1, d, say:d.connect});
   }
