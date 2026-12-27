@@ -21,7 +21,7 @@ header{background:#fff;padding:8px 12px 6px;box-shadow:0 1px 0 #e6e6e6}
 .days button:disabled{border-color:#d9d4c8;color:#a39d90;background:#f5f5f5;cursor:default}.days button.on{background:var(--c);color:#fff}.days button.on.yel{color:var(--ink)}
 #track{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0;touch-action:pan-x;overscroll-behavior:contain}
 #track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px;display:flex;min-height:0}
+.slide[hidden]{display:none!important}.slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;padding:12px;display:flex;min-height:0}
 .card{position:relative;width:100%;max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
  padding:18px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,12px);text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.06);min-height:0}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--red) 0 25%,var(--yel) 25% 50%,var(--blue) 50% 75%,var(--grn) 75% 100%)}
@@ -560,9 +560,17 @@ function listenFor(buf){
   let peak = 0; for(const a of x) peak = Math.max(peak, Math.abs(a));
   return {heard: top>.006 && top>floor*2.2, from: Math.max(0, first*.03-.15), gain: Math.min(12, .85/(peak||1))};
 }
+// No skipping the speaking cards (Sumire + Brian, Dec 28, 2026). On the QR pages the slides after an unspoken card do not exist yet, so nobody can swipe past it.
+// It opens when a voice is heard, or when the microphone failed twice. A finished Day, or a card spoken before on this phone, stays open.
+const SPOKEN = load('funSpoken', {}), sayKey = s => `${WHO}|u${W.unit}w${wk}d${s.day}${s.type}`;
+const mustSay = s => !!ONLY && !!WHO && ['word','phrase','sound','connect'].includes(s.type) && !SPOKEN[sayKey(s)] && !DONE[dayKey(wk, ONLY)];
+const lastOpen = () => { const i = steps.findIndex(mustSay); return i<0 ? steps.length-1 : i; };
+function gate(){ const l = lastOpen(); slides.forEach((x,i)=>x.hidden = i>l); }
+function spokenNow(s){ if(!mustSay(s)) return; SPOKEN[sayKey(s)] = 1; save('funSpoken', SPOKEN); gate(); paint(); }
+gate();
 document.querySelectorAll('.mic').forEach(mic=>{
   const card = mic.closest('.card'), k = slides.indexOf(card.parentElement), s = steps[k], $c = c => card.querySelector(c);
-  let tries = 0, next = 0, opened = s.type!=='connect';
+  let fails = 0, tries = 0, next = 0, opened = s.type!=='connect';
   const msg = t => $c('.msg').textContent = t, lock = v => { busy = v; mic.disabled = v; $c('.model').disabled = v; };
   $c('.model').onclick = () => { if(!busy){ hush(); playModel(s.say); } };
   const tiles = [...card.querySelectorAll('.tiles button')];
@@ -575,9 +583,10 @@ document.querySelectorAll('.mic').forEach(mic=>{
     await playModel(SHORT.includes(s.say[i]) && !/^[aeiou]/.test(s.say[i+1]||'') ? '_'+s.say[i] : s.say[i]);   // last letter or before a consonant: no "uh" (cab, dad)
     if(all && me===run){ opened = true; $c('.model').disabled = false; mic.disabled = false; await wait(250); if(me===run) playModel(s.say); }
   });
+  const noMic = t => { if(++fails>1 && mustSay(s)){ spokenNow(s); msg('マイクが つかえません。声に 出して 3回 言ってから、つぎへ。'); } else msg(t); };
   mic.onclick = async()=>{
     if(busy) return; hush(); const me = run; let stream;
-    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ msg('この アプリでは 録音できません。Safari か Chrome で ひらいてください。'); return; }
+    if(!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder){ noMic('この アプリでは 録音できません。Safari か Chrome で ひらいてください。'); return; }
     lock(true); ctx().resume(); msg('');
     try{
       session('play-and-record');
@@ -587,15 +596,17 @@ document.querySelectorAll('.mic').forEach(mic=>{
       const buf = await recordVoice(stream, s.ms);
       mic.classList.remove('rec'); stream.getTracks().forEach(t=>t.stop()); session('playback');
       if(me!==run) return;
+      if(!buf.getChannelData(0).some(a=>Math.abs(a)>.0002)) throw Error('dead microphone');
       const v = listenFor(buf);
       if(!v.heard){ msg('声が 聞こえませんでした。もう一度、大きな 声で。'); return; }
+      fails = 0; spokenNow(s);
       await settle(); if(me!==run) return; msg('🔊 Teacher'); await playModel(s.say); if(me!==run) return;
       await wait(350); msg('🔊 You'); await playBuf(buf, v.from, v.gain); if(me!==run) return;
       tries++; card.querySelectorAll('.tries i').forEach((d,i)=>d.classList.toggle('on', i<tries));
       if(tries===3) cue(true);
       msg(tries>=3 ? 'You did it! 👏' : 'Try again!');
     }catch(e){
-      msg(e.name==='NotAllowedError' ? 'マイクが オフです。ブラウザの 設定で マイクを ゆるしてください。' : '録音できませんでした。もう一度 タップしてください。');
+      noMic(e.name==='NotAllowedError' ? 'マイクが オフです。ブラウザの 設定で マイクを ゆるしてください。' : '録音できませんでした。もう一度 タップしてください。');
     }finally{
       if(stream) stream.getTracks().forEach(t=>t.stop()); session('playback');
       mic.classList.remove('rec'); if(me!==run) msg(''); lock(false);
@@ -606,7 +617,7 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) hush(); 
 function paintSpeed(){ document.querySelectorAll('.speed button').forEach(b=>b.classList.toggle('on', +b.dataset.r===rate)); }
 document.querySelectorAll('.speed button').forEach(b=>b.onclick=()=>{ rate=+b.dataset.r; paintSpeed(); });
 paintSpeed();
-function go(k, smooth=true){ k=Math.max(0,Math.min(steps.length-1,k)); $('track').scrollTo({left:k*$('track').clientWidth, behavior:smooth?'smooth':'auto'}); }
+function go(k, smooth=true){ k=Math.max(0,Math.min(lastOpen(),k)); $('track').scrollTo({left:k*$('track').clientWidth, behavior:smooth?'smooth':'auto'}); }
 function paint(){
   const s = steps[at];
   $('days').innerHTML = W.days.map((d,i)=>`<button class="${col(i+1)} ${s.day===i+1?'on':''}" style="--c:var(--${col(i+1)})" data-day="${i+1}" ${ONLY && i+1!==ONLY ? 'disabled' : ''}>Day ${i+1}</button>`).join('');
@@ -614,7 +625,7 @@ function paint(){
   const inDay = steps.map((x,k)=>[x,k]).filter(([x])=>x.day===s.day);
   $('dots').style.setProperty('--c', s.day?`var(--${col(s.day)})`:'var(--ink)');
   $('dots').innerHTML = inDay.map(([x,k])=>`<i class="${k===at?'on':''}"></i>`).join('');
-  $('back').disabled = at===0; $('next').disabled = at===steps.length-1;
+  $('back').disabled = at===0; $('next').disabled = at>=lastOpen();
 }
 let settleT;
 $('track').addEventListener('scroll', ()=>{
@@ -649,7 +660,7 @@ $('start').onclick = ()=>{
 paint();
 let seen=false; try{ seen = localStorage.getItem('abcListenHowto')==='1'; }catch(e){}
 const startAt = +(q.get('s')||0);
-if(startAt){ requestAnimationFrame(()=>{ go(startAt,false); at=startAt; paint(); }); }
+if(startAt){ requestAnimationFrame(()=>{ go(startAt,false); at=Math.min(startAt,lastOpen()); paint(); }); }
 
 if(ASK) lock(); else if(!LOCKED && !HOME && !seen && !startAt) showHow();
 </script></body></html>
